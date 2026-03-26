@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: Краудмаркетинг</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: #2a2f40;
+    --accent: #4ade80;
+    --accent-dim: #1a3d28;
+    --red: #f87171;
+    --red-dim: #3d1a1a;
+    --text: #f0f2f8;
+    --muted: #7a8099;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Golos Text', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 20% 10%, #1a3d2820 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, #1d2a4820 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wrap {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 720px;
+  }
+
+  /* INTRO */
+  #intro {
+    text-align: center;
+    animation: fadeUp .5s ease both;
+  }
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 99px; padding: 6px 16px; font-size: 13px;
+    color: var(--muted); margin-bottom: 28px;
+    font-family: 'Unbounded', sans-serif; font-size: 11px; letter-spacing: .04em;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(26px, 5vw, 42px);
+    font-weight: 700; line-height: 1.15;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #f0f2f8 30%, #4ade80 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .intro-sub {
+    font-size: 16px; color: var(--muted); line-height: 1.7; margin-bottom: 40px;
+  }
+  .stats-row {
+    display: flex; justify-content: center; gap: 12px; margin-bottom: 40px; flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 24px; text-align: center;
+    min-width: 110px;
+  }
+  .stat-num {
+    font-family: 'Unbounded', sans-serif; font-size: 24px;
+    font-weight: 700; color: var(--accent);
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .btn-start {
+    background: var(--accent); color: #0a1a12;
+    border: none; border-radius: var(--radius);
+    padding: 16px 48px; font-size: 16px; font-weight: 600;
+    cursor: pointer; transition: transform .15s, box-shadow .15s;
+    font-family: 'Unbounded', sans-serif; letter-spacing: .02em;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 32px #4ade8040; }
+  .btn-start:active { transform: translateY(0); }
+
+  /* QUIZ */
+  #quiz { display: none; animation: fadeUp .4s ease both; }
+  .q-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .q-counter {
+    font-family: 'Unbounded', sans-serif; font-size: 12px;
+    color: var(--muted); letter-spacing: .06em;
+  }
+  .q-score-live {
+    font-size: 13px; color: var(--muted);
+  }
+  .q-score-live span { color: var(--accent); font-weight: 600; }
+  .progress-track {
+    background: var(--surface2); border-radius: 99px; height: 4px; margin-bottom: 28px;
+  }
+  .progress-fill {
+    height: 4px; border-radius: 99px;
+    background: linear-gradient(90deg, #22c55e, #4ade80);
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+  .q-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px 28px 24px;
+    margin-bottom: 16px;
+  }
+  .q-tag {
+    font-size: 11px; font-family: 'Unbounded', sans-serif;
+    letter-spacing: .08em; color: var(--accent);
+    background: var(--accent-dim); border-radius: 6px;
+    padding: 3px 10px; display: inline-block; margin-bottom: 16px;
+  }
+  .q-text {
+    font-size: 17px; font-weight: 500; line-height: 1.55;
+    color: var(--text);
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; cursor: pointer;
+    font-size: 15px; color: var(--text); text-align: left; line-height: 1.5;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .opt:hover:not(:disabled) {
+    border-color: #4a5580;
+    background: #232840;
+    transform: translateX(3px);
+  }
+  .opt .opt-letter {
+    font-family: 'Unbounded', sans-serif; font-size: 11px; font-weight: 600;
+    min-width: 22px; height: 22px; border-radius: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); flex-shrink: 0; margin-top: 1px;
+    transition: background .15s, color .15s;
+  }
+  .opt.correct {
+    background: var(--accent-dim); border-color: var(--accent); color: #d4fde4;
+    transform: none;
+  }
+  .opt.correct .opt-letter { background: var(--accent); color: #0a1a12; border-color: var(--accent); }
+  .opt.wrong {
+    background: var(--red-dim); border-color: var(--red); color: #fecaca;
+    transform: none;
+  }
+  .opt.wrong .opt-letter { background: var(--red); color: #1a0000; border-color: var(--red); }
+  .opt:disabled { cursor: default; }
+
+  .feedback-box {
+    display: none; margin-top: 16px;
+    padding: 12px 16px; border-radius: 10px;
+    font-size: 14px; line-height: 1.55;
+  }
+  .feedback-box.ok { background: var(--accent-dim); border: 1px solid #2a6040; color: #a7f3c4; }
+  .feedback-box.err { background: var(--red-dim); border: 1px solid #602a2a; color: #fca5a5; }
+  .feedback-icon { font-weight: 700; margin-right: 6px; }
+
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 8px;
+  }
+  .btn-nav {
+    padding: 11px 26px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text);
+    font-size: 14px; cursor: pointer; font-family: 'Golos Text', sans-serif;
+    transition: background .15s, border-color .15s;
+  }
+  .btn-nav:hover:not(:disabled) { background: #2a2f45; border-color: #4a5580; }
+  .btn-nav:disabled { opacity: .35; cursor: default; }
+  .btn-nav.primary {
+    background: var(--accent); color: #0a1a12;
+    border-color: var(--accent); font-weight: 600;
+  }
+  .btn-nav.primary:hover:not(:disabled) { background: #22c55e; }
+  .hint { font-size: 13px; color: var(--muted); }
+
+  /* RESULT */
+  #result { display: none; animation: fadeUp .5s ease both; }
+  .result-top {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px 28px; text-align: center; margin-bottom: 20px;
+  }
+  .result-pct {
+    font-family: 'Unbounded', sans-serif; font-size: 72px; font-weight: 700;
+    line-height: 1;
+    background: linear-gradient(135deg, #f0f2f8 20%, #4ade80 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .result-grade {
+    font-size: 18px; font-weight: 600; margin-bottom: 6px;
+  }
+  .result-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+  .result-chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+  .chip {
+    padding: 8px 20px; border-radius: 99px; font-size: 14px; font-weight: 500;
+    font-family: 'Unbounded', sans-serif; font-size: 12px; letter-spacing: .02em;
+  }
+  .chip-green { background: var(--accent-dim); color: var(--accent); border: 1px solid #2a6040; }
+  .chip-red { background: var(--red-dim); color: var(--red); border: 1px solid #602a2a; }
+  .chip-gray { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .btn-restart {
+    background: var(--accent); color: #0a1a12; border: none;
+    border-radius: var(--radius); padding: 14px 40px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    font-family: 'Unbounded', sans-serif; letter-spacing: .02em;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 32px #4ade8040; }
+
+  .result-list { display: flex; flex-direction: column; gap: 8px; }
+  .ritem {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 16px;
+    font-size: 14px; color: var(--muted); line-height: 1.5;
+  }
+  .ritem-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 4px;
+  }
+  .ritem-dot.ok { background: var(--accent); }
+  .ritem-dot.err { background: var(--red); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 500px) {
+    .q-card { padding: 20px 16px; }
+    .opt { padding: 12px 14px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="logo-badge"><span class="logo-dot"></span>CROWD MARKETING</div>
+    <h1>Тест по краудмаркетингу</h1>
+    <p class="intro-sub">Проверь, насколько хорошо ты усвоил материал<br>по размещению ссылок на форумах</p>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">36</div><div class="stat-label">вопросов</div></div>
+      <div class="stat"><div class="stat-num">3</div><div class="stat-label">варианта ответа</div></div>
+      <div class="stat"><div class="stat-num">~10</div><div class="stat-label">минут</div></div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Начать тест →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <div class="q-header">
+      <div class="q-counter" id="counter">ВОПРОС 1 / 36</div>
+      <div class="q-score-live">Правильно: <span id="score-live">0</span></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="prog" style="width:2.7%"></div></div>
+    <div id="q-area"></div>
+    <div class="nav-row">
+      <button class="btn-nav" id="btn-prev" onclick="prev()" disabled>← Назад</button>
+      <span class="hint" id="hint-text">Выберите ответ</span>
+      <button class="btn-nav primary" id="btn-next" onclick="next()" style="display:none">Далее →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="result-top">
+      <div class="result-pct" id="res-pct">0%</div>
+      <div class="result-grade" id="res-grade">—</div>
+      <div class="result-sub" id="res-sub"></div>
+      <div class="result-chips" id="res-chips"></div>
+      <button class="btn-restart" onclick="restart()">↺ Пройти заново</button>
+    </div>
+    <div class="result-list" id="res-list"></div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  // 1
+  { tag: "Модерируемые", q: "За сколько гривен засчитывается модерируемая площадка?",
+    opts: ["50 грн", "100 грн", "80 грн"], ans: 2,
+    exp: "За модерируемую площадку платят 80 грн — при условии что ссылка размещена в тематической теме с живым обсуждением." },
+  // 3
+  { tag: "Заготовки", q: "Что такое «заготовка»?",
+    opts: ["Список площадок для размещения", "Комментарий без ссылки, в который через время вставляется ссылка", "Шаблон темы для спамного форума"], ans: 1,
+    exp: "Заготовка — комментарий без ссылки, который размещается заранее. Потом (через 3–5+ дней) в него редактированием вставляется ссылка." },
+  // 6
+  { tag: "Технические", q: "Что происходит, если ссылки нет в коде страницы?",
+    opts: ["Размещение не будет принято", "Ссылка засчитывается, но не индексируется", "Нужно повторить размещение через 3 дня"], ans: 0,
+    exp: "Ссылку нужно проверять через Ctrl+U. Если её нет в коде страницы — размещение не принимается." },
+  // 11
+  { tag: "Спамные", q: "Можно ли на спамном форуме постить в уже существующей теме?",
+    opts: ["Всегда — это безопаснее", "Никогда, только создавать свою", "В редких случаях, если тема подходит по тематике"], ans: 2,
+    exp: "На спамном форуме приоритет — создавать свою тему. В готовую можно зайти лишь в редких случаях, если она тематически подходит." },
+  // 12
+  { tag: "Спамные", q: "Почему важно делать тему на спамном форуме максимально тематической?",
+    opts: ["Чтобы пройти модерацию", "Чтобы тема попала в топ поиска", "Чтобы клиент не понял, что тему создали мы, и всё выглядело натурально"], ans: 2,
+    exp: "Тема должна выглядеть так, будто её написал живой человек. Это важно для органичности и чтобы не вызывать подозрений у заказчика." },
+  // 13
+  { tag: "Спамные", q: "Какой шанс, что ссылку удалят со спамного форума?",
+    opts: ["50%", "1%", "10%"], ans: 1,
+    exp: "На спамных форумах практически нет модерации — шанс удаления ссылки около 1%." },
+  // 14
+  { tag: "Спамные", q: "Сколько чужих ссылок допускается перед размещением на спамной площадке?",
+    opts: ["Без ограничений", "Не более 4", "Не более 1"], ans: 2,
+    exp: "На спамной площадке допускается только 1 чужая ссылка перед вашим размещением. Но приоритет — создавать свою чистую тему." },
+  // 15
+  { tag: "Спамные", q: "Как должно выглядеть первое сообщение в созданной теме на спамном форуме?",
+    opts: ["Просто название без текста", "Качественный пост, раскрывающий вопрос, от 150 символов", "Краткий вопрос в одно предложение"], ans: 1,
+    exp: "Первое сообщение должно качественно раскрывать вопрос и быть от 150 символов — как живой человек интересуется темой." },
+  // 16
+  { tag: "Аккаунты", q: "Зачем рекомендуется использовать разные ники на проекте?",
+    opts: ["Для удобства исполнителя", "Это требование форумов", "Чтобы всё выглядело натурально и заказчик не видел одинаковые имена"], ans: 2,
+    exp: "Одинаковые ники на разных площадках выглядят неестественно и могут насторожить заказчика при проверке отчёта." },
+  // 17
+  { tag: "Аккаунты", q: "Нужно ли ставить аватарку на аккаунт?",
+    opts: ["Нет, это не важно", "Только на модерируемых форумах", "Да, везде где это возможно"], ans: 2,
+    exp: "Аватарка — обязательный элемент визуальной прокачки аккаунта. Ставить везде, где это возможно." },
+  // 18
+  { tag: "Аккаунты", q: "Желательное количество постов на аккаунте перед размещением ссылки?",
+    opts: ["Минимум 10", "Минимум 3", "Минимум 1"], ans: 1,
+    exp: "Желательно чтобы у аккаунта было более 3 постов — это повышает визуальную «живость» профиля." },
+  // 20
+  { tag: "Аккаунты", q: "Почему стоит чередовать почтовые сервисы при регистрации?",
+    opts: ["Gmail запрещён на большинстве форумов", "Один сервис может не пропустить письмо с подтверждением на конкретном форуме", "Это требование команды"], ans: 1,
+    exp: "Некоторые форумы блокируют определённые почтовые домены. Если не приходит письмо с gmail — пробуйте outlook или другой сервис." },
+  // 21
+  { tag: "Тексты", q: "Допустимы ли ответы типа «thank you my friend» в нейтральных постах?",
+    opts: ["Да, если они на иностранном языке", "Нет, такие короткие ответы не допускаются", "Да, если пост третий"], ans: 1,
+    exp: "Нейтральные посты должны быть минимум 150 символов (первый) и 100 символов (третий). Короткие бессодержательные ответы запрещены." },
+  // 22
+  { tag: "Тексты", q: "Нужно ли рерайтить текст, сгенерированный ChatGPT?",
+    opts: ["Нет, ChatGPT пишет уникально", "Только если текст длиннее 400 символов", "Да, обязательно — добавлять своё и делать текст живым"], ans: 2,
+    exp: "ChatGPT при похожих запросах выдаёт однотипные тексты. Нужно рерайтить и добавлять свои идеи, иначе одинаковый контент навредит сайту заказчика." },
+  // 23
+  { tag: "Тексты", q: "Можно ли использовать одинаковые названия тем на проекте?",
+    opts: ["Да, главное — тематика", "Нет, все темы должны быть разными, хоть в 1–2 слова", "Только если ссылок меньше 10"], ans: 1,
+    exp: "Все темы должны быть уникальными. Чем меньше ссылок на проекте — тем разнообразнее должны быть темы." },
+  // 24
+  { tag: "Тексты", q: "Какое название темы является плохим примером?",
+    opts: ["Вы предпочитаете носить очки или линзы?", "Какой пылесос посоветуете купить?", "Зрение"], ans: 2,
+    exp: "«Зрение» — слишком короткое и неинформативное название. Тема должна быть конкретной, из 3–6 слов, и точно описывать содержание." },
+  // 25
+  { tag: "Тексты", q: "Можно ли добавлять бренд заказчика в название темы?",
+    opts: ["Только на спамных форумах", "Нет, это слишком палевно", "Да, это разрешается"], ans: 2,
+    exp: "Бренд сайта или продукта заказчика можно и нужно включать в названия тем — это делает их более релевантными и конкретными." },
+  // 26
+  { tag: "Отчёт", q: "Что означает красная подсветка коренного домена в отчёте?",
+    opts: ["Показатели DR/DA не заполнились", "Площадка в запрещённых или её взял другой исполнитель", "Площадка недоступна"], ans: 1,
+    exp: "Красный домен в отчёте = площадка либо в стоп-листе, либо её уже забронировал другой исполнитель на этом проекте." },
+  // 27
+  { tag: "Отчёт", q: "Что означает синяя подсветка домена в отчёте?",
+    opts: ["Площадка в стоп-листе", "Площадка модерируемая", "Всё хорошо, площадка свободна"], ans: 2,
+    exp: "Синий цвет = площадка свободна, не в запрещённых и не занята другим исполнителем." },
+  // 28
+  { tag: "Отчёт", q: "Что ставит крауд-мен после исправления замечания от Team Lead?",
+    opts: ["working...", "edit completed", "completed"], ans: 1,
+    exp: "Статус 'edit completed' выставляет крауд-мен, когда исправил замечание или сделал замену после проверки Team Lead." },
+  // 29
+  { tag: "Отчёт", q: "Кто ставит статус «declined»?",
+    opts: ["Система автоматически", "Крауд-мен", "Team Lead"], ans: 2,
+    exp: "Статус 'declined' ставит Team Lead при проверке работы исполнителя, если размещение не принято." },
+  // 31
+  { tag: "Отчёт", q: "Что нужно делать с заготовкой в отчёте до вставки ссылки?",
+    opts: ["Ставить статус 'reserved'", "Не вносить в отчёт, пока ссылка не готова", "Указать ссылку на тему и дату, чтобы коллеги не взяли этот донор"], ans: 2,
+    exp: "Заготовку вносят в отчёт сразу со ссылкой на тему и датой — это сигнал другим исполнителям, что донор занят." },
+  // 32
+  { tag: "Отчёт", q: "Как технические показатели попадают в отчёт?",
+    opts: ["Вносятся вручную", "Запрашиваются у Team Lead", "Заполняются автоматически при добавлении площадки в столбец URL"], ans: 2,
+    exp: "При добавлении URL площадки в отчёт, показатели DR, DA, RD подтягиваются автоматически из базы." },
+  // 33
+  { tag: "Отчёт", q: "Что нужно сделать, если показатели площадки не заполнились автоматически?",
+    opts: ["Не использовать эту площадку", "Вписать вручную", "Добавить площадку в ресёрч-doc в конце месяца"], ans: 2,
+    exp: "Если площадки нет в базе — показатели не заполнятся. Такую площадку нужно добавить в ресёрч-doc в конце месяца." },
+  // 35
+  { tag: "ТЗ", q: "Что значит «non-anchor» в поле anchor-text?",
+    opts: ["Анкор на усмотрение исполнителя", "Анкор не нужен", "Ссылка безанкорная"], ans: 2,
+    exp: "Non-anchor = безанкорная ссылка. В BB code такая ссылка ставится как [url]ссылка[/url]." },
+  // 36
+  { tag: "ТЗ", q: "Что такое «keyword» в ТЗ?",
+    opts: ["Название темы", "Анкор ссылки", "Ключевое слово, которое идёт рядом со ссылкой или в тексте"], ans: 2,
+    exp: "Keyword — ключевое слово, которое используется в тексте рядом со ссылкой или в теме для нативности." },
+  // 38
+  { tag: "ТЗ", q: "Что значит «processing» в поле status?",
+    opts: ["Проект заморожен", "Проект сдан", "Проект в работе"], ans: 2,
+    exp: "Processing = проект в работе. Completed = проект сдан." },
+  // 39
+  { tag: "ТЗ", q: "Что нужно сделать, если в ТЗ написано «Срочно»?",
+    opts: ["Уточнить у Team Lead", "Сдать до конца недели", "Начать работу сразу и делать в максимальном темпе"], ans: 2,
+    exp: "При пометке «Срочно» нужно начать работу немедленно и выполнять в максимальном темпе." },
+  // 40
+  { tag: "ТЗ", q: "Что такое «равномерное размещение»?",
+    opts: ["Одинаковое количество модерируемых и спамных", "Равное количество dofollow и nofollow ссылок", "Распределение размещений равномерно в течение всего срока проекта"], ans: 2,
+    exp: "Равномерное размещение — это не делать всё в последний день, а распределять работу равномерно в течение всего дедлайна." },
+  // 41
+  { tag: "Стоп-форумы", q: "Можно ли использовать площадки с редиректами?",
+    opts: ["Только на спамных", "Нет, такие площадки не используются", "Да, если DR > 10"], ans: 1,
+    exp: "Площадки с редиректами — запрещены. Редирект — это переадресация через сайт-донор, что делает ссылку нецелевой." },
+  // 42
+  { tag: "Блоги", q: "Почему заказчикам может не понравиться большое количество блогов в отчёте?",
+    opts: ["Блоги плохо индексируются", "Блоги дороже форумов", "Крауд-ссылки — это именно форумы, и это то, что обещают заказчику"], ans: 2,
+    exp: "Клиенту продают краудмаркетинг как размещение на форумах. Если 30% — блоги, заказчик может быть недоволен." },
+  // 44
+  { tag: "Ресёрч", q: "Что нужно делать крауд-мену для пополнения базы доноров?",
+    opts: ["Ничего — база предоставляется компанией", "Запрашивать у Team Lead", "Самостоятельно искать новые площадки через Google и Ahrefs"], ans: 2,
+    exp: "Крауд-мен обязан самостоятельно искать площадки. Есть проекты, которые невозможно выполнить только на базе компании." },
+  // 46
+  { tag: "Технические", q: "Что проверяется в расширении Robots Exclusion Checker?",
+    opts: ["Скорость загрузки страницы", "Закрыт ли донор и обсуждение от индексации", "Наличие ссылок в коде страницы"], ans: 1,
+    exp: "Donner и тема не должны быть закрыты от индексации. Проверяется через расширение Robots Exclusion Checker — все пункты должны гореть зелёным." },
+  // 47
+  { tag: "Технические", q: "На что НЕ нужно обращать внимание в Robots Exclusion Checker?",
+    opts: ["На красные пункты", "На пункт Canonical", "На зелёные пункты"], ans: 1,
+    exp: "Пункт Canonical в Robots Exclusion Checker можно игнорировать — он не влияет на индексацию ссылки." },
+  // 48
+  { tag: "Стоп-форумы", q: "Можно ли использовать форумы на других языках для англоязычного проекта?",
+    opts: ["Да, если у них трафик > 100", "Нет, язык площадок должен совпадать с языком проекта", "Только испанские"], ans: 1,
+    exp: "Язык площадок по умолчанию должен совпадать с языком проекта. Для англоязычного проекта — только англоязычные форумы." },
+  // 49
+  { tag: "ТЗ", q: "Что значит «стоп-лист доноров» в ТЗ?",
+    opts: ["Список рекомендованных форумов", "Список форумов без трафика", "Площадки, которые уже использовались и которые нельзя брать повторно"], ans: 2,
+    exp: "Стоп-лист — это форумы, уже использованные на этом проекте. Заказчик хочет только новые доноры, поэтому повторное использование запрещено." },
+  // 50
+  { tag: "Дедлайны", q: "Почему важно начинать работу над проектом в первые дни после получения?",
+    opts: ["Так требует система CRM", "Потому что заготовки нужно делать сразу", "Чтобы вести работу равномерно и не делать всё под дедлайн"], ans: 2,
+    exp: "Работу нужно начинать сразу: делать заготовки, бронировать площадки — чтобы к дедлайну всё успело настояться и было готово." }
+];
+
+let cur = 0, score = 0, answered = new Array(QUESTIONS.length).fill(null);
+
+function startQuiz() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  const q = QUESTIONS[cur];
+  document.getElementById('counter').textContent = `ВОПРОС ${cur + 1} / ${QUESTIONS.length}`;
+  document.getElementById('score-live').textContent = score;
+  document.getElementById('prog').style.width = ((cur + 1) / QUESTIONS.length * 100) + '%';
+  document.getElementById('btn-prev').disabled = cur === 0;
+
+  const isAnswered = answered[cur] !== null;
+  document.getElementById('hint-text').textContent = isAnswered ? '' : 'Выберите ответ';
+  const btnNext = document.getElementById('btn-next');
+  btnNext.style.display = isAnswered ? 'inline-block' : 'none';
+  btnNext.textContent = cur < QUESTIONS.length - 1 ? 'Далее →' : 'Завершить';
+
+  const letters = ['А', 'Б', 'В'];
+  let optsHtml = q.opts.map((o, i) => {
+    let cls = '';
+    if (isAnswered) {
+      if (i === q.ans) cls = 'correct';
+      else if (i === answered[cur]) cls = 'wrong';
+    }
+    return `<button class="opt ${cls}" onclick="pick(${i})" ${isAnswered ? 'disabled' : ''}>
+      <span class="opt-letter">${letters[i]}</span><span>${o}</span>
+    </button>`;
+  }).join('');
+
+  let feedbackHtml = '';
+  if (isAnswered) {
+    const ok = answered[cur] === q.ans;
+    feedbackHtml = `<div class="feedback-box ${ok ? 'ok' : 'err'}" style="display:block">
+      <span class="feedback-icon">${ok ? '✓' : '✗'}</span>${ok ? 'Верно! ' : 'Неверно. '}${q.exp}
+    </div>`;
+  }
+
+  document.getElementById('q-area').innerHTML = `
+    <div class="q-card">
+      <div class="q-tag">${q.tag}</div>
+      <div class="q-text">${q.q}</div>
+    </div>
+    <div class="options" style="margin-bottom:16px">${optsHtml}</div>
+    ${feedbackHtml}`;
+}
+
+function pick(i) {
+  if (answered[cur] !== null) return;
+  answered[cur] = i;
+  if (i === QUESTIONS[cur].ans) score++;
+  renderQ();
+}
+
+function next() {
+  if (cur < QUESTIONS.length - 1) { cur++; renderQ(); }
+  else showResult();
+}
+
+function prev() {
+  if (cur > 0) { cur--; renderQ(); }
+}
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  document.getElementById('res-pct').textContent = pct + '%';
+  const grades = [
+    [90, 'Отлично! Материал усвоен на высшем уровне 🎯', 'Так держать — ты настоящий профи краудмаркетинга'],
+    [70, 'Хороший результат 👍', 'Есть небольшие пробелы — стоит перечитать спорные моменты'],
+    [50, 'Удовлетворительно', 'Рекомендуем перечитать документ ещё раз'],
+    [0, 'Нужно повторить материал', 'Изучи документ ещё раз внимательно']
+  ];
+  const [, grade, sub] = grades.find(([min]) => pct >= min);
+  document.getElementById('res-grade').textContent = grade;
+  document.getElementById('res-sub').textContent = sub;
+  document.getElementById('res-chips').innerHTML = `
+    <span class="chip chip-green">Правильно: ${score}</span>
+    <span class="chip chip-red">Ошибок: ${QUESTIONS.length - score}</span>
+    <span class="chip chip-gray">${pct}% результат</span>`;
+  document.getElementById('res-list').innerHTML = QUESTIONS.map((q, i) => {
+    const ok = answered[i] === q.ans;
+    return `<div class="ritem"><div class="ritem-dot ${ok ? 'ok' : 'err'}"></div><div>${q.q}</div></div>`;
+  }).join('');
+}
+
+function restart() {
+  cur = 0; score = 0; answered = new Array(QUESTIONS.length).fill(null);
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderQ();
+}
+</script>
+</body>
+</html>
